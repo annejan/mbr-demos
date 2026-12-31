@@ -1,14 +1,16 @@
 # Culture: 8192 slime mould cells grow on a microscope slide. Each one looks
 # ahead, left and right, turns to the strongest trail, steps, and leaves its own.
 # How sharply they turn changes over time, so the network never settles.
+# Keys drop cells on the slide, space scatters the colony.
 # A needle falls through the culture and plays a note on every vein it touches.
 #
 # Fits in the 446 bytes in front of the partition table. Needs a 386 with FPU
 # and VGA; the sound comes from the PC speaker.
 
 .set SEED, 0x46c       # random state lives in the BIOS clock: no two boots alike
-.set SINE, 0x8000      # 256 steps per turn, signed bytes, a quarter turn extra
-.set FRAME, 0x8ff0      # kept off the page that holds the code, for speed
+.set SINE, 0x8000      # 256 steps per turn, signed bytes, two turns; kept off the
+                       # page that holds the code, for speed
+.set FRAME, SINE+511   # the last sine leaves -3 here, so it starts near zero
 .set TURN, 0x8ff4
 .set NEWX, 0x8ff8
 .set NEWY, 0x8ffc
@@ -36,7 +38,6 @@ out %al, $0x40
 # palette: a stained slide, cream - pink - violet - indigo
 mov $0x3c8, %dx
 xor %bx, %bx
-mov %bx, FRAME
 mov %bl, %al
 out %al, %dx
 inc %dx
@@ -70,8 +71,8 @@ fsin
 fimuls amp
 fistps SINE(%bx)
 inc %bx
-cmp $330, %bx
-jne 1b
+test $2, %bh
+jz 1b
 
 # cells: x, y (65536 = screen size), heading, unused. All start in one drop.
 push $0x2000
@@ -97,6 +98,35 @@ xor %cx, %cx
 rep stosb
 
 frame:
+# keyboard: space scatters the colony, any other key drops cells on the slide
+# at the place that key has on the keyboard
+mov $1, %ah
+int $0x16
+jz 3f
+mov $0, %ah
+int $0x16
+cmp $0x39, %ah
+jne 1f
+mov %si, FRAME         # si = 0: walk straight on
+jmp 3f
+1:
+mov %ah, %al
+aam $14                # ah = row, al = column + 2
+shl $6, %ah
+add $0x20, %ah
+mov %ax, %bx           # y
+mov $26, %ah
+mul %ah
+sub $40, %al
+mov %al, %ah           # x
+mov SEED, %si
+and $0x38, %si         # one in eight cells
+2:
+mov %ax, %fs:(%si)
+mov %bx, %fs:2(%si)
+add $64, %si
+jnc 2b
+3:
 incw FRAME
 imul $961, FRAME, %bx  # needle: 3 lines down and 1 pixel right per frame
 mov $16, %al           # 75 kHz, silent
@@ -111,12 +141,12 @@ out %al, $0x42
 
 mov FRAME, %ax
 shr $4, %ax
-and $63, %ax
-mov %ax, TURN
+and $63, %al
+mov %al, TURN
 
 xor %si, %si
 cell:
-mov %fs:4(%si), %bx
+movzbw %fs:4(%si), %bx
 mov %bx, %bp
 mov $SENSE, %cx        # ch = strongest trail so far, bp = its heading
 call look
@@ -172,8 +202,7 @@ loop 1b
 push %es
 pop %ds
 pop %es
-xor %si, %si
-mov $0x80, %ch
+mov $0x80, %ch         # si is still 0
 rep movsw
 pop %ds
 jmp frame
@@ -187,9 +216,8 @@ mov %bx, %bp
 1:
 ret
 
-# bl = heading, cl = log2 distance -> NEWX, NEWY and es:di = that spot
+# bx = heading (0-255), cl = log2 distance -> NEWX, NEWY and es:di = that spot
 probe:
-mov $0, %bh
 movsbw SINE(%bx), %ax
 shl %cl, %ax
 add %fs:(%si), %ax
@@ -207,6 +235,7 @@ imul $320, %dx, %dx
 add %dx, %di
 ret
 
-radian: .float 0.0245436926
+.set radian, .-2       # float 2*pi/256, its low half is the code above
+.word 0x3cc9
 amp: .word 120
 notes: .byte 83, 243, 116, 69, 166, 247, 232, 154 # F major pentatonic, F6..A4

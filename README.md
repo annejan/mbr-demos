@@ -15,7 +15,7 @@ that banks from side to side. Music comes from the PC speaker.
 A fast sunset flight between jagged, generated peaks. The melody is read from
 the landscape: higher ground gives higher notes, on a D minor pentatonic scale.
 
-## Culture (397 bytes)
+## Culture (446 bytes)
 
 A slime mould simulation, seen as a stained microscope slide. 8192 cells follow
 and reinforce each other's trails, and vein networks grow out of that. How
@@ -23,6 +23,10 @@ sharply they turn changes over time, so every 14 seconds the network bursts
 into a fine web and starts over. No two boots look the same.
 
 A needle falls through the culture and plays a note on every vein it touches.
+
+The keyboard is laid out over the slide: a letter or digit drops cells at the
+place that key has on the keyboard, so Q lands on the left and P on the right.
+Space scatters the whole colony.
 
 ## Requirements
 

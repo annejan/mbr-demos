@@ -10,12 +10,21 @@ room for the partition table.
 Cubes, an endless floor and ceiling, and a twisting tunnel, seen from a camera
 that banks from side to side. Music comes from the PC speaker.
 
-Needs legacy BIOS boot, a Pentium or later, and VGA. Tested in QEMU, not yet on
-real hardware.
+## Lay of the Land (444 bytes)
+
+A sunset flight over generated islands. The harp-like melody is read from the
+terrain ahead of the camera: higher ground gives higher notes, on a D major
+pentatonic scale.
+
+## Requirements
+
+Legacy BIOS boot, VGA, a PC speaker for the sound, and a Pentium or later
+(Lay of the Land should manage with a 386). Tested in QEMU, not yet on real
+hardware.
 
 ## Running
 
-In QEMU with sound (replace `pa` with `alsa`, `coreaudio`, `dsound`, ...):
+In QEMU with sound, here for Banking Hours (replace `pa` with `alsa`, `coreaudio`, `dsound`, ...):
 
     qemu-system-i386 -audiodev pa,id=snd -machine pcspk-audiodev=snd \
                      -drive file=banking_hours.img,format=raw

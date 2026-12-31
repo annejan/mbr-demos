@@ -1,4 +1,4 @@
-DEMOS=banking_hours
+DEMOS=banking_hours lay_of_the_land
 
 all: $(DEMOS:=.mbr) $(DEMOS:=.img)
 

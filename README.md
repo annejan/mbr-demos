@@ -28,11 +28,36 @@ The keyboard is laid out over the slide: a letter or digit drops cells at the
 place that key has on the keyboard, so Q lands on the left and P on the right.
 Space scatters the whole colony.
 
+## Meltdown (446 bytes)
+
+Meltdown takes whatever text the BIOS left on the screen and adds one line of
+its own, "Loading gravity...". After a second or two the letters come loose
+one by one, fall, bounce off each other and pile up in a heap at the bottom.
+Then every letter is pulled back up to its own place, the original screen
+stands still for a moment, and it starts again in a different order. Landings
+click on the PC speaker, low on the left and high on the right.
+
+The more text on the boot screen, the bigger the heap: a network boot (PXE)
+gives the best show. Behind the scenes the text screen is redrawn in a 720x400
+graphics mode, so letters can move pixel by pixel; coloured backgrounds are
+not kept.
+
+## Magic Eye (442 bytes)
+
+A moving autostereogram. At first you see only woven, coloured noise and two
+small marks at the top. Look through the screen, as if at something far behind
+it, until the two marks become three. A thick tube then floats in front of a
+rolling sea, turning slowly and changing from a ring to a saddle, a double
+loop, a crown, several knots and a spring. All the depth comes from how far
+apart the pattern repeats along each line, so a still screenshot shows no
+outline. The speaker plays soft runs of notes; the eight figures take just
+under three minutes.
+
 ## Requirements
 
 Legacy BIOS boot, VGA, a PC speaker for the sound, and a Pentium or later
-(Lay of the Land and Culture should manage with a 386, Culture also needs an
-FPU, but a slow machine will not reach full speed). Tested in QEMU, not yet on real
+(Lay of the Land, Culture and Magic Eye should manage with a 386, Culture also
+needs an FPU, but a slow machine will not reach full speed). Tested in QEMU, not yet on real
 hardware.
 
 ## Running

@@ -1,4 +1,4 @@
-DEMOS=banking_hours lay_of_the_land culture
+DEMOS=banking_hours lay_of_the_land culture meltdown magic_eye
 
 all: $(DEMOS:=.mbr) $(DEMOS:=.img)
 

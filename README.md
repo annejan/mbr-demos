@@ -10,11 +10,10 @@ room for the partition table.
 Cubes, an endless floor and ceiling, and a twisting tunnel, seen from a camera
 that banks from side to side. Music comes from the PC speaker.
 
-## Lay of the Land (444 bytes)
+## Lay of the Land (446 bytes)
 
-A sunset flight over generated islands. The harp-like melody is read from the
-terrain ahead of the camera: higher ground gives higher notes, on a D major
-pentatonic scale.
+A fast sunset flight between jagged, generated peaks. The melody is read from
+the landscape: higher ground gives higher notes, on a D minor pentatonic scale.
 
 ## Requirements
 

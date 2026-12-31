@@ -1,5 +1,5 @@
-# Lay of the Land: a sunset flight over generated islands. The melody is read
-# from the terrain ahead. Fits in the 446 bytes in front of the partition table.
+# Lay of the Land: a sunset flight between generated peaks. The melody is read
+# from the landscape. Fits in the 446 bytes in front of the partition table.
 # Needs a 386 with VGA; the sound comes from the PC speaker.
 
 .set T, 0x46c          # BIOS tick counter, sped up to 72.5 Hz
@@ -7,13 +7,13 @@
 .set RAY, 0x7e02       # horizontal ray direction
 .set SUN, 0x7e04       # reflection in this column
 .set CAMH, 150
-.set WATER, 100        # sea level
-.set SCALE, 6400       # vertical scale
+.set WATER, 112        # sea level
+.set SCALE, 14000       # vertical scale
 .set N0, 8             # noise shift: first and last smoothing pass
-.set N1, 30
-.set GLOW, 9800        # brightness of the reflection
+.set N1, 22
+.set GLOW, 18000       # brightness of the reflection
 .set RIP, 2            # ripple strength, higher is calmer
-.set BASE, 24          # darkest slope
+.set BASE, 30          # brightness of level ground
 .set HORIZON, 70
 
 .code16
@@ -87,31 +87,32 @@ pop %es
 
 frame:
 mov T, %ax
-shl $3, %ax
+shl $4, %ax
 mov %ax, POS
 mov $319, %si
 column:
 lea 64000(%si), %di
 mov $200, %bp          # everything below row bp is drawn
 lea -160(%si), %ax
-shl $3, %ax
 mov %ax, RAY
-shl $2, %ax
+shl $5, %ax
 imul %ax
 xchg %dx, %bx
-add $80, %bx
+add $127, %bx
 mov $GLOW, %ax
-xor %dx, %dx
+cwd
 div %bx
 mov %al, SUN
 mov POS, %cx           # cx = distance, start on a cell boundary
+or $0xffc0, %cx
 neg %cx
-and $63, %cx
-add $0x400, %cx
+add $4, %ch
 march:
 mov RAY, %ax
 imul %cx
-mov %dl, %bl
+shrd $5, %dx, %ax
+add POS, %ax           # drift sideways at a quarter of the speed
+mov %ah, %bl
 mov POS, %ax
 add %cx, %ax
 shl $2, %ax
@@ -120,13 +121,16 @@ movzbw %fs:(%bx), %ax
 mov %al, %dl           # colour: slope
 sub %fs:1(%bx), %dl
 shl $2, %dl
+add $BASE, %dl
+jns 2f
+xor %dx, %dx             # too steep: black, not wrapped to white
+2:
 cmp $WATER, %al
 ja 1f
 mov $WATER, %al
 sar $RIP, %dl            # the hidden sea bed makes the ripples
 add SUN, %dl
 1:
-add $BASE, %dl
 add %ch, %dl           # haze
 push %dx
 sub $CAMH, %ax
@@ -154,7 +158,7 @@ js 5f
 sub $320, %di
 lea -160(%si), %ax
 imul %ax, %ax
-mov %ax, %bx
+xchg %ax, %bx
 lea -50(%bp), %ax
 imul %ax, %ax
 add %ax, %bx
@@ -185,7 +189,7 @@ push %es
 pop %ds
 push $0xa000
 pop %es
-xor %si, %si
+inc %si                # was -1
 xor %di, %di
 mov $32000, %cx
 rep movsw
@@ -203,24 +207,21 @@ ret
 
 music:
 pusha
-push %ds
-push $0
-pop %ds
-mov T, %cx
+mov %cs:T, %cx
 mov %cl, %al
-shr $4, %al
+shr $3, %al
 and $3, %al
 add %al, %al           # climb the scale in thirds
 mov %cx, %bx
-shl $5, %bx            # cell row passing below
+shl $6, %bx            # a new cell every four notes
 and $0xf800, %bx
 mov %fs:(%bx), %bl
 shr $3, %bl
 and $3, %bl
 add %bl, %al
 mov $scale, %bx
-xlat
-or $0xf3, %cl          # last quarter of each note is silent
+xlat %cs:(%bx)
+or $0xf9, %cl          # last quarter of each note is silent
 inc %cl
 jnz 1f
 mov $16, %al           # 75 kHz
@@ -228,7 +229,6 @@ mov $16, %al           # 75 kHz
 out %al, $0x42
 and $15, %al
 out %al, $0x42
-pop %ds
 popa
 iret
-scale: .byte 223, 30, 156, 154, 105, 247, 23, 70, 69, 180 # D major pentatonic, D4..B5
+scale: .byte 223, 93, 235, 154, 232, 247, 166, 245, 69, 116 # D minor pentatonic, D4..C6

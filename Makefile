@@ -1,4 +1,4 @@
-DEMOS=banking_hours lay_of_the_land
+DEMOS=banking_hours lay_of_the_land culture
 
 all: $(DEMOS:=.mbr) $(DEMOS:=.img)
 

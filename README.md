@@ -15,10 +15,20 @@ that banks from side to side. Music comes from the PC speaker.
 A fast sunset flight between jagged, generated peaks. The melody is read from
 the landscape: higher ground gives higher notes, on a D minor pentatonic scale.
 
+## Culture (397 bytes)
+
+A slime mould simulation, seen as a stained microscope slide. 8192 cells follow
+and reinforce each other's trails, and vein networks grow out of that. How
+sharply they turn changes over time, so every 14 seconds the network bursts
+into a fine web and starts over. No two boots look the same.
+
+A needle falls through the culture and plays a note on every vein it touches.
+
 ## Requirements
 
 Legacy BIOS boot, VGA, a PC speaker for the sound, and a Pentium or later
-(Lay of the Land should manage with a 386). Tested in QEMU, not yet on real
+(Lay of the Land and Culture should manage with a 386, Culture also needs an
+FPU, but a slow machine will not reach full speed). Tested in QEMU, not yet on real
 hardware.
 
 ## Running
